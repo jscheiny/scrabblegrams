@@ -36,6 +36,7 @@ impl Puzzle {
             println!();
         }
 
+        println!();
         parse_words(&grid);
 
         Ok(Puzzle { grid })
