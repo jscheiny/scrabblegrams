@@ -9,5 +9,5 @@ mod puzzle_square;
 fn main() {
     let dawg = Dawg::read("lexicon.txt").unwrap();
     println!("{}", dawg.nodes());
-    Puzzle::read("puzzle.txt").unwrap();
+    Puzzle::read("puzzle2.txt").unwrap();
 }
