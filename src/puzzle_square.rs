@@ -3,7 +3,7 @@ use std::fmt::Display;
 
 use crate::alphabet::{LetterIndex, get_letter, get_letter_index};
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub enum PuzzleSquare {
     Empty,
     Letter(PuzzleLetter),
@@ -30,7 +30,7 @@ impl Display for PuzzleSquare {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub struct PuzzleLetter {
     pub letter_index: LetterIndex,
     pub status: PuzzleLetterStatus,

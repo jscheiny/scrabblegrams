@@ -6,7 +6,7 @@ use std::{
 
 use itertools::Itertools;
 
-use crate::puzzle_square::PuzzleSquare;
+use crate::puzzle_square::{PuzzleLetter, PuzzleSquare};
 
 pub struct Puzzle {
     grid: Vec<Vec<PuzzleSquare>>,
@@ -36,6 +36,55 @@ impl Puzzle {
             println!();
         }
 
+        parse_words(&grid);
+
         Ok(Puzzle { grid })
     }
+}
+
+fn parse_words(grid: &Vec<Vec<PuzzleSquare>>) {
+    let mut result: Vec<Vec<PuzzleLetter>> = vec![];
+    for row in grid {
+        parse_words_itr(&mut row.iter().cloned(), &mut result);
+    }
+
+    for column_index in 0..grid[0].len() {
+        let mut column = grid.iter().map(|row| row[column_index]);
+        parse_words_itr(&mut column, &mut result);
+    }
+
+    for r in result {
+        for letter in r {
+            print!("{letter}");
+        }
+        println!();
+    }
+}
+
+fn parse_words_itr(
+    iter: &mut impl Iterator<Item = PuzzleSquare>,
+    result: &mut Vec<Vec<PuzzleLetter>>,
+) {
+    let mut item = iter.next();
+    if item.is_none() {
+        return;
+    }
+
+    while let Some(current) = item
+        && matches!(current, PuzzleSquare::Empty)
+    {
+        item = iter.next();
+    }
+
+    let mut word = vec![];
+    while let Some(PuzzleSquare::Letter(letter)) = item {
+        word.push(letter);
+        item = iter.next();
+    }
+
+    if word.len() > 1 {
+        result.push(word);
+    }
+
+    parse_words_itr(iter, result);
 }
