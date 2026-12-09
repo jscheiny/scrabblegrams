@@ -56,10 +56,7 @@ pub fn read_puzzle(path: &str) -> Result<Puzzle, Box<dyn Error>> {
         );
     }
 
-    Ok(Puzzle {
-        horizontal_words,
-        vertical_words,
-    })
+    Ok(Puzzle::new(horizontal_words, vertical_words))
 }
 
 fn parse_words_itr(

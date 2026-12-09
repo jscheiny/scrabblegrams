@@ -15,13 +15,17 @@ pub enum Orientation {
 
 impl Coordinate {
     pub fn next(self) -> Self {
+        self.advance(1)
+    }
+
+    pub fn advance(self, amount: usize) -> Self {
         match self.orientation {
             Orientation::Horizontal => Coordinate {
-                column: self.column + 1,
+                column: self.column + amount,
                 ..self
             },
             Orientation::Vertical => Coordinate {
-                row: self.row + 1,
+                row: self.row + amount,
                 ..self
             },
         }
