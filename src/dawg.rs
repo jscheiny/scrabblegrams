@@ -47,10 +47,6 @@ impl Dawg {
         self.add_impl(word, 0);
     }
 
-    pub fn nodes(&self) -> usize {
-        self.nodes.len()
-    }
-
     fn add_impl(&mut self, suffix: &str, node_index: usize) {
         if suffix.is_empty() {
             self.nodes[node_index].is_end_of_word = true;

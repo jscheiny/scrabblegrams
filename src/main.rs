@@ -11,6 +11,5 @@ mod puzzle_word;
 
 fn main() {
     let dawg = Dawg::read("lexicon.txt").unwrap();
-    println!("{}", dawg.nodes());
     read_puzzle("puzzle2.txt").unwrap();
 }
