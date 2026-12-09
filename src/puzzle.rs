@@ -6,10 +6,14 @@ use std::{
 
 use itertools::Itertools;
 
-use crate::puzzle_square::{PuzzleLetter, PuzzleSquare};
+use crate::{
+    coordinate::{Coordinate, Orientation},
+    puzzle_square::PuzzleSquare,
+    puzzle_word::PuzzleWord,
+};
 
 pub struct Puzzle {
-    grid: Vec<Vec<PuzzleSquare>>,
+    words: Vec<PuzzleWord>,
 }
 
 impl Puzzle {
@@ -29,42 +33,45 @@ impl Puzzle {
             grid.push(row);
         }
 
-        for row in &grid {
-            for square in row {
-                print!("{square}");
-            }
-            println!();
-        }
-
-        println!();
-        parse_words(&grid);
-
-        Ok(Puzzle { grid })
+        let words = parse_words(&grid);
+        Ok(Puzzle { words })
     }
 }
 
-fn parse_words(grid: &Vec<Vec<PuzzleSquare>>) {
-    let mut result: Vec<Vec<PuzzleLetter>> = vec![];
-    for row in grid {
-        parse_words_itr(&mut row.iter().cloned(), &mut result);
+fn parse_words(grid: &Vec<Vec<PuzzleSquare>>) -> Vec<PuzzleWord> {
+    let mut words = vec![];
+    for (row_index, row) in grid.iter().enumerate() {
+        parse_words_itr(
+            &mut row.iter().cloned(),
+            &mut words,
+            Coordinate {
+                row: row_index,
+                column: 0,
+                orientation: Orientation::Horizontal,
+            },
+        );
     }
 
     for column_index in 0..grid[0].len() {
         let mut column = grid.iter().map(|row| row[column_index]);
-        parse_words_itr(&mut column, &mut result);
+        parse_words_itr(
+            &mut column,
+            &mut words,
+            Coordinate {
+                row: 0,
+                column: column_index,
+                orientation: Orientation::Vertical,
+            },
+        );
     }
 
-    for r in result {
-        for letter in r {
-            print!("{letter}");
-        }
-        println!();
-    }
+    words
 }
 
 fn parse_words_itr(
     iter: &mut impl Iterator<Item = PuzzleSquare>,
-    result: &mut Vec<Vec<PuzzleLetter>>,
+    words: &mut Vec<PuzzleWord>,
+    mut coordinate: Coordinate,
 ) {
     let mut item = iter.next();
     if item.is_none() {
@@ -74,18 +81,21 @@ fn parse_words_itr(
     while let Some(current) = item
         && matches!(current, PuzzleSquare::Empty)
     {
+        coordinate = coordinate.next();
         item = iter.next();
     }
 
-    let mut word = vec![];
+    let start = coordinate;
+    let mut letters = vec![];
     while let Some(PuzzleSquare::Letter(letter)) = item {
-        word.push(letter);
+        letters.push(letter);
+        coordinate = coordinate.next();
         item = iter.next();
     }
 
-    if word.len() > 1 {
-        result.push(word);
+    if letters.len() > 1 {
+        words.push(PuzzleWord { start, letters });
     }
 
-    parse_words_itr(iter, result);
+    parse_words_itr(iter, words, coordinate);
 }
