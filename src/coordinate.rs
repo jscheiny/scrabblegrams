@@ -7,7 +7,7 @@ pub struct Coordinate {
     pub orientation: Orientation,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Orientation {
     Horizontal,
     Vertical,

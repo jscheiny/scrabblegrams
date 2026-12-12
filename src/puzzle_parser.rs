@@ -29,11 +29,12 @@ pub fn read_puzzle(path: &str) -> Result<Puzzle, Box<dyn Error>> {
         grid.push(row);
     }
 
-    let mut horizontal_words = vec![];
+    let mut words = vec![];
+
     for (row_index, row) in grid.iter().enumerate() {
         parse_words_itr(
             &mut row.iter().cloned(),
-            &mut horizontal_words,
+            &mut words,
             Coordinate {
                 row: row_index,
                 column: 0,
@@ -42,12 +43,11 @@ pub fn read_puzzle(path: &str) -> Result<Puzzle, Box<dyn Error>> {
         );
     }
 
-    let mut vertical_words = vec![];
     for column_index in 0..grid[0].len() {
         let mut column = grid.iter().map(|row| row[column_index]);
         parse_words_itr(
             &mut column,
-            &mut vertical_words,
+            &mut words,
             Coordinate {
                 row: 0,
                 column: column_index,
@@ -56,7 +56,7 @@ pub fn read_puzzle(path: &str) -> Result<Puzzle, Box<dyn Error>> {
         );
     }
 
-    Ok(Puzzle::new(horizontal_words, vertical_words))
+    Ok(Puzzle::new(words))
 }
 
 fn parse_words_itr(

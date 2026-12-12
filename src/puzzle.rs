@@ -1,34 +1,31 @@
 use crate::puzzle_word::PuzzleWord;
 
 pub struct Puzzle {
-    horizontal_intersections: Vec<Vec<usize>>,
-    horizontal_words: Vec<PuzzleWord>,
-    vertical_intersections: Vec<Vec<usize>>,
-    vertical_words: Vec<PuzzleWord>,
+    words: Vec<PuzzleWord>,
+    intersections: Vec<Vec<usize>>,
 }
 
 impl Puzzle {
-    pub fn new(horizontal_words: Vec<PuzzleWord>, vertical_words: Vec<PuzzleWord>) -> Puzzle {
+    pub fn new(words: Vec<PuzzleWord>) -> Puzzle {
         let mut puzzle = Puzzle {
-            horizontal_intersections: vec![vec![]; horizontal_words.len()],
-            horizontal_words,
-            vertical_intersections: vec![vec![]; vertical_words.len()],
-            vertical_words,
+            intersections: vec![vec![]; words.len()],
+            words,
         };
         puzzle.init_intersections();
         puzzle
     }
 
     fn init_intersections(&mut self) {
-        for (horizontal_word_index, horizontal_word) in self.horizontal_words.iter().enumerate() {
-            for (vertical_word_index, vertical_word) in self.vertical_words.iter().enumerate() {
-                if let Some((row, column)) = horizontal_word.get_intersection(vertical_word) {
-                    let horizontal_intersection_index = column - horizontal_word.start.column;
-                    let vertical_intersection_index = row - vertical_word.start.row;
-                    self.horizontal_intersections[horizontal_word_index]
-                        .push(horizontal_intersection_index);
-                    self.vertical_intersections[vertical_word_index]
-                        .push(vertical_intersection_index)
+        for (word1_index, word1) in self.words.iter().enumerate() {
+            for (word2_index, word2) in self.words.iter().enumerate() {
+                if word1_index > word2_index || word1.start.orientation == word2.start.orientation {
+                    continue;
+                }
+                if let Some((row, column)) = word1.get_intersection(word2) {
+                    let horizontal_intersection_index = column - word1.start.column;
+                    let vertical_intersection_index = row - word2.start.row;
+                    self.intersections[word1_index].push(horizontal_intersection_index);
+                    self.intersections[word2_index].push(vertical_intersection_index)
                 }
             }
         }
